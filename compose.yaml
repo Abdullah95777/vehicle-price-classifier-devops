@@ -1,0 +1,22 @@
+services:
+  backend:
+    build: ./backend
+    container_name: vehicle-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - CORS_ORIGINS=http://localhost:4200
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build: ./frontend
+    container_name: vehicle-frontend
+    ports:
+      - "4200:4200"
+    depends_on:
+      backend:
+        condition: service_healthy

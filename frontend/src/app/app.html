@@ -1,0 +1,97 @@
+<main class="container">
+  <header>
+    <h1>Used Vehicle Price Segment Classifier</h1>
+    <p>Angular + Flask + XGBoost · Craigslist Cars &amp; Trucks (Kaggle v10, 426,880 listings)</p>
+    <span class="status" [class.ok]="backendStatus() === 'connected'">Backend: {{ backendStatus() }}</span>
+  </header>
+
+  <section class="card">
+    <h2>Classify a vehicle</h2>
+    <form (ngSubmit)="predict()" class="grid">
+      <label>Year <input type="number" name="year" [(ngModel)]="vehicle.year" min="1950" max="2022" required></label>
+      <label>Odometer (miles) <input type="number" name="odometer" [(ngModel)]="vehicle.odometer" min="0" required></label>
+      <label>Manufacturer
+        <select name="manufacturer" [(ngModel)]="vehicle.manufacturer">
+          @for (m of manufacturers; track m) { <option [value]="m">{{ m }}</option> }
+        </select>
+      </label>
+      <label>Condition
+        <select name="condition" [(ngModel)]="vehicle.condition">
+          @for (c of conditions; track c) { <option [value]="c">{{ c }}</option> }
+        </select>
+      </label>
+      <label>Body type
+        <select name="type" [(ngModel)]="vehicle.type">
+          @for (t of types; track t) { <option [value]="t">{{ t }}</option> }
+        </select>
+      </label>
+      <label>Fuel
+        <select name="fuel" [(ngModel)]="vehicle.fuel">
+          @for (f of fuels; track f) { <option [value]="f">{{ f }}</option> }
+        </select>
+      </label>
+      <label>Title status
+        <select name="title_status" [(ngModel)]="vehicle.title_status">
+          @for (t of titles; track t) { <option [value]="t">{{ t }}</option> }
+        </select>
+      </label>
+      <label>Transmission
+        <select name="transmission" [(ngModel)]="vehicle.transmission">
+          <option value="automatic">automatic</option><option value="manual">manual</option><option value="other">other</option>
+        </select>
+      </label>
+      <label>Drive
+        <select name="drive" [(ngModel)]="vehicle.drive">
+          <option value="fwd">fwd</option><option value="rwd">rwd</option><option value="4wd">4wd</option>
+        </select>
+      </label>
+      <label>Cylinders
+        <select name="cylinders" [(ngModel)]="vehicle.cylinders">
+          <option>4 cylinders</option><option>6 cylinders</option><option>8 cylinders</option><option>other</option>
+        </select>
+      </label>
+      <button type="submit" [disabled]="loading()">{{ loading() ? 'Classifying…' : 'Predict segment' }}</button>
+    </form>
+
+    @if (error()) { <p class="error">{{ error() }}</p> }
+
+    @if (prediction(); as p) {
+      <div class="result">
+        <h3>Predicted segment: <strong>{{ p.segment }}</strong> ({{ p.confidence | percent:'1.0-1' }})</h3>
+        @for (c of classes; track c) {
+          <div class="bar">
+            <span>{{ c }}</span>
+            <div class="track"><div class="fill" [style.width.%]="p.probabilities[c] * 100"></div></div>
+            <span>{{ p.probabilities[c] | percent:'1.0-1' }}</span>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  @if (models().length) {
+    <section class="card">
+      <h2>Replication vs. reported results (test set)</h2>
+      <table>
+        <thead>
+          <tr><th>Model</th><th>Accuracy</th><th>Precision (w)</th><th>Recall (w)</th><th>F1 (w)</th>
+            <th>AUC (macro)</th><th>Reported AUC</th><th>Overfit gap</th></tr>
+        </thead>
+        <tbody>
+          @for (m of models(); track m.name) {
+            <tr>
+              <td>{{ m.name }}</td>
+              <td>{{ m.test['accuracy'] | number:'1.3-3' }}</td>
+              <td>{{ m.test['precision_weighted'] | number:'1.3-3' }}</td>
+              <td>{{ m.test['recall_weighted'] | number:'1.3-3' }}</td>
+              <td>{{ m.test['f1_weighted'] | number:'1.3-3' }}</td>
+              <td>{{ m.test['auc_macro'] | number:'1.3-3' }}</td>
+              <td>{{ m.reported['auc_macro'] ?? '—' }}</td>
+              <td>{{ m.overfit_gap | number:'1.3-3' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+</main>

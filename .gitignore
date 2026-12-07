@@ -1,0 +1,24 @@
+# Data (1.45 GB Kaggle file: download it, never commit it)
+data/
+*.csv
+*.zip
+
+# Python
+backend/venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Environment / secrets
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
