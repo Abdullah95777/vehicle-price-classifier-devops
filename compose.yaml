@@ -7,7 +7,7 @@ services:
     environment:
       - CORS_ORIGINS=http://localhost:4200
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/health')"]
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://localhost:5000/api/health') === false ? 1 : 0);"]
       interval: 10s
       timeout: 5s
       retries: 5

@@ -1,0 +1,22 @@
+{
+    "name": "vehicle-price-classifier/backend",
+    "description": "PHP REST API serving the Craigslist vehicle price-segment XGBoost model (Lab 13)",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.3",
+        "ext-json": "*",
+        "ext-mbstring": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "VehicleApi\\": "src/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    }
+}

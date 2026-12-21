@@ -2,7 +2,8 @@
 
 usage: python ml/train.py <vehicles.csv> <out_dir>
 Writes metrics.json, comparison tables, confusion matrices, ROC curves and
-the deployable XGBoost pipeline (model.joblib) used by the Flask backend.
+the XGBoost pipeline (model.joblib). ml/export_model.py turns it into the
+model.json served by the PHP backend.
 """
 import json, sys, time
 from pathlib import Path
@@ -27,7 +28,7 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
 from xgboost import XGBClassifier
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from features import CLASSES, RAW_INPUTS, engineer, price_category  # noqa: E402
 
 SEED = 42
