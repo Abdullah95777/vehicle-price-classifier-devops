@@ -2,7 +2,7 @@
 
 Replicates the ALY6040 Group 1 study (*Craigslist vehicle price-segment classification*,
 [Abhijit1407/vehicle-price-classification](https://github.com/Abhijit1407/vehicle-price-classification))
-and deploys the resulting XGBoost model as an **Angular + Flask** application, containerised with
+and deploys the resulting XGBoost model as an **Angular + PHP** application, containerised with
 **Docker / Docker Compose**, versioned with **Git / GitHub**, and checked by **GitHub Actions CI**.
 
 ![App](docs/screenshots/angular_flask_prediction.png)
@@ -31,6 +31,7 @@ colsample 0.6, lr 0.05, 500 trees). RBF-SVM trained on a 15,000-row stratified s
 pip install -r ml/requirements.txt
 python ml/train.py data/vehicles.csv ml/outputs      # ~5 min on 2 CPUs
 cp ml/outputs/model.joblib ml/outputs/metrics.json backend/model/
+python ml/export_model.py                             # model.joblib -> backend/model/model.json + PHP parity cases
 ```
 
 ## 3. Results — replication vs. report (test set, n = 76,473)
@@ -71,7 +72,7 @@ XGBoost per class (precision / recall / F1) — ours vs. report:
 ## 4. Application architecture
 
 ```
-Browser ──► Angular (4200) ──HTTP/JSON──► Flask API (5000) ──► XGBoost pipeline (model.joblib)
+Browser ──► Angular (4200) ──HTTP/JSON──► PHP API (5000) ──► XGBoost pipeline (model.json, evaluated in pure PHP)
 ```
 
 | Endpoint | Method | Purpose |
@@ -80,13 +81,19 @@ Browser ──► Angular (4200) ──HTTP/JSON──► Flask API (5000) ─�
 | `/api/metrics` | GET | Replication metrics vs. reported |
 | `/api/predict` | POST | `{year, odometer, manufacturer, condition, cylinders, fuel, title_status, transmission, drive, type}` → segment + probabilities |
 
-The feature code (`backend/features.py`) is shared by training and serving, so the API computes exactly the training features.
+The PHP backend (`backend/src/`) does not need Python at run time. `ml/export_model.py` writes every fitted
+parameter of the pipeline (median imputer, `SelectKBest` mask, `RobustScaler`, all 2,000 XGBoost trees) to
+`backend/model/model.json`, and `backend/src/Features.php` is a line-by-line port of the training feature code
+(`ml/features.py`). The export also writes 310 test vehicles with Python's own features and probabilities
+(`backend/tests/fixtures/parity_cases.json`); the PHPUnit suite replays them, so the PHP predictions are checked
+against `predict_proba` on every CI run (they agree to within 1.2e-7, i.e. float32 rounding).
 
 ## 5. Run
 
 Local:
 ```bash
-cd backend && python -m venv venv && venv\Scripts\Activate.ps1 && pip install -r requirements.txt && python app.py
+cd backend && composer install && vendor/bin/phpunit      # tests
+cd backend && php -S 0.0.0.0:5000 public/index.php         # API on http://localhost:5000
 cd frontend && npm install && ng serve      # http://localhost:4200
 ```
 Docker:
@@ -97,7 +104,7 @@ docker compose down
 ```
 
 ## 6. CI (GitHub Actions — `.github/workflows/ci.yml`)
-On push / pull request to `main`: **(1)** pytest API tests (5), **(2)** Angular build + Vitest unit tests,
+On push / pull request to `main`: **(1)** PHPUnit API tests + 310 Python-parity cases, **(2)** Angular build + Vitest unit tests,
 **(3)** `docker compose build`, start the stack, wait for health check, smoke-test `/api/health` and `/api/predict`, shut down.
 
 **What CI does not prove:** a green run shows the images build, the API answers, and the tests pass. It is not

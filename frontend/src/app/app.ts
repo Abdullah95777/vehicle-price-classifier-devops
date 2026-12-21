@@ -3,7 +3,7 @@ import { DecimalPipe, PercentPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 
-// The browser runs on the host, so it calls Flask through the published host port.
+// The browser runs on the host, so it calls the PHP API through the published host port.
 export const API_URL = 'http://localhost:5000';
 
 export interface Prediction {
@@ -69,7 +69,7 @@ export class App implements OnInit {
     this.http.post<Prediction>(`${API_URL}/api/predict`, this.vehicle).subscribe({
       next: (r) => { this.prediction.set(r); this.loading.set(false); },
       error: (e) => {
-        this.error.set(e?.error?.error ?? 'Unable to connect to Flask backend!');
+        this.error.set(e?.error?.error ?? 'Unable to connect to PHP backend!');
         this.prediction.set(null);
         this.loading.set(false);
       },

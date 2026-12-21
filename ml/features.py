@@ -1,4 +1,7 @@
-"""Feature engineering shared by training (ml/train.py) and the Flask API.
+"""Feature engineering used by training (ml/train.py).
+
+backend/src/Features.php is a line-by-line PHP port of engineer(); the parity
+cases written by ml/export_model.py check that both give the same numbers.
 
 Follows the ALY6040 Group 1 report (Sections 6-7): temporal, odometer,
 manufacturer, condition, fuel, transmission, body-type and title features,

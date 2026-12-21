@@ -1,11 +1,11 @@
-# Python 3.13 matches the training environment, so the pickled
-# scikit-learn / XGBoost pipeline loads with identical library versions.
-FROM python:3.13-slim
+# PHP backend: the model is evaluated in pure PHP from model.json
+# (exported from the trained scikit-learn/XGBoost pipeline by ml/export_model.py).
+FROM php:8.4-cli
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY app.py features.py ./
-COPY model/ ./model/
+COPY src/ ./src/
+COPY public/ ./public/
+COPY model/model.json model/metrics.json ./model/
+# PHP's built-in web server; several workers so requests are served in parallel.
+ENV PHP_CLI_SERVER_WORKERS=4
 EXPOSE 5000
-CMD ["python", "app.py"]
+CMD ["php", "-S", "0.0.0.0:5000", "public/index.php"]

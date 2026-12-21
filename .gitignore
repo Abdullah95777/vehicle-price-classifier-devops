@@ -3,6 +3,10 @@ data/
 *.csv
 *.zip
 
+# PHP
+backend/vendor/
+backend/.phpunit.cache/
+
 # Python
 backend/venv/
 venv/
@@ -22,3 +26,4 @@ frontend/.angular/
 # OS / editor
 .DS_Store
 Thumbs.db
+backend/.phpunit.result.cache

@@ -1,2 +1,7 @@
--r ../backend/requirements.txt
+# Training + model export (same versions the deployed model was trained with)
+pandas==3.0.5
+numpy==2.5.3
+scikit-learn==1.9.1
+xgboost==3.4.1
+joblib==1.6.0
 matplotlib
